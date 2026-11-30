@@ -318,6 +318,10 @@ def edit(a, inp):
     gates.append(VF.gate_captions(cfg, cues, chapters, f16, fthr)); gates[-1]["snap"] = snap
     gates.append(VF.gate_caption_coverage(cfg, cues, fwords))
     gates.append(VF.gate_loudness(cfg, RD.ebur128(cfg, final_mp4)))
+    if cfg["gates"].get("lipsync", True):
+        up = os.path.join(inp, "lipsync-sources.json") if os.path.isdir(inp) else None
+        gates.append(VF.gate_lipsync(cfg, final_mp4, edl, video, voice_src, voice_off,
+                                     upstream=up if up and os.path.exists(up) else None, log=LOG))
     T["verify"] = round(time.time() - t, 1)
     ok = all(g["pass"] for g in gates)
     for g in gates:
@@ -393,7 +397,8 @@ def write_review(c, mres, gates, files, plan_only=False):
                "av_sync": lambda g: f"max audio lag {g['max_audio_lag_ms']} ms over {len(g['points'])} probes",
                "captions": lambda g: f"cue start vs audio onset: median {g['overall_median']}s, p95 {g['overall_p95']}s (n={g['n']})",
                "caption_coverage": lambda g: f"{g['coverage'] * 100:.1f}% of final words inside a caption; uncovered: {g['uncovered'][:8] or 'none'}",
-               "loudness": lambda g: f"I {g['I']} LUFS, LRA {g['LRA']} LU, true peak {g['TP']} dBTP"}
+               "loudness": lambda g: f"I {g['I']} LUFS, LRA {g['LRA']} LU, true peak {g['TP']} dBTP",
+               "lipsync": lambda g: g["detail"]}
         L += ["## Gates", "", "| gate | result | detail |", "|---|---|---|"]
         L += [f"| {g['name']} | {'PASS' if g['pass'] else '**FAIL**'} | {det[g['name']](g)} |" for g in gates]
         L += [f"\n**WARNING ({g['name']}):** {g['warning']}" for g in gates if g.get("warning")] + [""]
@@ -447,6 +452,15 @@ def write_review(c, mres, gates, files, plan_only=False):
         L += ["", "## A/V sync probes", "", "| out | src | audio lag | corr | frame diff here | best +-0.5s | picture |", "|---|---|---|---|---|---|---|"]
         L += [f"| {fmt_ts(p['out_t'])} | {p['src_t']} | {p.get('audio_lag_ms')} ms | {p.get('audio_z')} | {p.get('mad_here', '-')} | "
               f"{p.get('mad_pm05', '-')} | {'ok' if p.get('video_ok', True) else 'SHIFTED'} |" for p in av["points"]]
+        lg = next((g for g in gates if g["name"] == "lipsync"), None)
+        if lg:
+            L += ["", "## Lip sync vs the RAW files (per segment, + = audio late)", "",
+                  f"Bounds: +{lg['params']['late_max_ms']:g} ms late / -{lg['params']['early_max_ms']:g} ms early. "
+                  + (f"Input composed with `{lg['upstream_map']}`. " if lg.get("upstream_map") else "")
+                  + "Not locked = picture or audio could not be matched (static screen, too short): look at those by eye.", "",
+                  "| segment | out | offset | spread | status |", "|---|---|---|---|---|"]
+            L += [f"| {r['label']} | {fmt_ts(r['out_s'])}-{fmt_ts(r['out_e'])} | {r.get('offset_ms', '-')} | {r.get('spread_ms', '-')} | {r['status']} |"
+                  for r in lg["segments"] if r["status"] not in ("short", "sampled-out")]
         wg = next(g for g in gates if g["name"] == "words")
         L += ["", "## Words check", "", f"Recall {wg['recall'] * 100:.1f}% ({wg['expected_words']} expected, {wg['final_words']} heard). "
               "Runs of 3+ expected words not heard:"]

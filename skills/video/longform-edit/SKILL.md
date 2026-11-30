@@ -1,6 +1,8 @@
 ---
 name: longform-edit
 description: "Edits a raw long-form YouTube recording (screen recording export, camera file, or either plus a separate mic) into a publish-ready video automatically, like Descript on autopilot: transcribes with word timestamps, removes retakes and keeps the last take, tightens dead space while keeping silent on-screen action (speeding up long waits), masters the voice to -14 LUFS / -1.5 dBTP with no music bed, re-transcribes the FINAL render for an every-word SRT (optional burned-in captions), drafts chapters, titles and a description, and fails loudly on QA gates (words, A/V sync, caption sync per chapter, caption coverage, loudness) plus contact sheets you look at. Use when someone says edit this long-form, clean up my recording, cut the retakes and dead space, process the long-form inbox, or descript this. Needs Claude Code with ffmpeg, whisper.cpp and Python 3."
+author: Johann (@johannships)
+version: 1.1.0
 ---
 
 # longform-edit
@@ -77,6 +79,15 @@ background and tail `<outbox>/<slug>/run.log`. Re-runs are cached: only changed 
 | captions | per chapter, cue start vs audio onset: median <= 0.12 s, p95 <= 0.25 s |
 | caption_coverage | >= 98% of final words sit inside a caption |
 | loudness | -14 +-1 LUFS integrated, true peak <= -1 dBTP |
+| lipsync | the FINAL vs the RAW files, every kept segment: audio no more than 40 ms late or 20 ms early, and at least 25% of the duration measurable (not verified = not passed) |
+
+**Why lipsync is separate from av_sync:** av_sync compares the final with the edit's own input. If that input already
+carries an offset (lessons joined with the concat demuxer, a previous render), av_sync passes and the video ships
+with lips out of sync; this happened once, audio 52 to 131 ms late. The lipsync gate (`scripts/lipsync_gate.py`)
+matches final frames to raw frames by their real timestamps and the final audio to the raw audio, segment by segment.
+If your input is itself an assembly, put `lipsync-sources.json` in the inbox folder (assembly time -> raw files,
+format in the script's docstring) so the gate reaches the originals. It also runs on any render by itself:
+`python3 scripts/lipsync_gate.py FINAL.mp4 --segments segs.json` (exit 0 PASS, 2 FAIL).
 
 ## After it runs (the agent's job, do not skip)
 
@@ -99,7 +110,7 @@ background and tail `<outbox>/<slug>/run.log`. Re-runs are cached: only changed 
 ```
 LONGFORM EDIT: <slug>
 Runtime   14:32 -> 11:05 (24% cut): 6 retakes, 11 fillers, 3 speed-ups, 41 pauses tightened
-Gates     6/6 PASS (words 97.8%, max A/V lag 4 ms, captions median 0.05 s, -14.0 LUFS / -1.6 dBTP)
+Gates     7/7 PASS (words 97.8%, max A/V lag 4 ms, captions median 0.05 s, -14.0 LUFS / -1.6 dBTP, lip sync +3 to +17 ms)
 Flags     R04 at 03:12 restart? similarity 0.62, kept; "saves 10 hours" at 07:40 needs a source
 Files     <outbox>/<slug>/<slug>.mp4, .srt, chapters.txt, PUBLISH.md, REVIEW.md, thumbs/
 Looked at contact-sheet.jpg and cuts-sheet.jpg: clean. Nothing uploaded.
@@ -119,5 +130,26 @@ Say "retake" (or "let me say that again") as its own sentence before redoing a l
 cut a whole sentence. During a loading wait either stay silent with the cursor still (cut) or narrate (kept).
 A silent stare at a static chart gets tightened: say something while showing it. One continuous take per file.
 
-Optional stages (graphics panels, scene switching, style profiles, external camera sync, retake reveals) are
-described in `references/optional-stages.md`; they are not in these scripts.
+## External camera (DJI or any camera recording onboard)
+
+The screen recorder's webcam is soft; a camera recording 4K onto its own card is not, but it starts at a different
+moment and its clock drifts. `scripts/extcam_sync.py` lines it up over the whole take:
+
+```bash
+python3 scripts/extcam_sync.py screen-recording.mov DJI_0001.MP4 --out camera_synced.mov --fps 30
+```
+
+It finds the offset from the camera's own audio vs your recording (searched +-4 minutes), measures clock drift over
+8 windows across the take, conforms the camera into your recording's time (offset and drift removed, constant fps,
+padded to the same length), then re-checks every window: worst residual <= 20 ms or exit 2. Not the same take: it
+says so and writes nothing. Use the synced file as the camera track (for a camera-only edit: drop it in the inbox
+as the video with the recording's audio as `--mic`). Start the camera first, then the recorder, stop it last.
+
+Other optional stages (graphics panels, scene switching, style profiles, retake reveals) are described in
+`references/optional-stages.md`; they are not in these scripts.
+
+## Changelog
+
+- 1.1.0 (30 Nov 2026): `lipsync` gate against the RAW files (+ `scripts/lipsync_gate.py`), external camera sync
+  with drift correction (`scripts/extcam_sync.py`).
+- 1.0.0: retakes, dead space, voice master, captions from the final audio, chapters, six gates.

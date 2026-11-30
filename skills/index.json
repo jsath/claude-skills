@@ -55,6 +55,7 @@
   "spreadsheet-dashboard": "skills/business/spreadsheet-dashboard",
   "technical-presentations": "skills/writing/technical-presentations",
   "thumbnail-generator": "skills/video/thumbnail-generator",
+  "thumbnail-prompts": "skills/video/thumbnail-prompts",
   "trial-post": "skills/social/trial-post",
   "tweet-writer": "skills/writing/tweet-writer",
   "use-local-whisper": "skills/video/use-local-whisper",
@@ -62,5 +63,6 @@
   "warm-lead": "skills/business/warm-lead",
   "website-designer": "skills/web/website-designer",
   "website-dev": "skills/web/website-dev",
-  "youtube-seo": "skills/social/youtube-seo"
+  "youtube-seo": "skills/social/youtube-seo",
+  "youtube-title": "skills/video/youtube-title"
 }
