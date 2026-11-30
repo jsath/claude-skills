@@ -1,10 +1,10 @@
 {
   "video": {
     "title": "Video: editing and repurposing",
-    "intro": "The pipeline behind my videos runs in this order: footage-ingest (\"the card is in\": copy, sort, pick takes), use-local-whisper (transcribe), edit-style or longform-edit (edit), reel-captions (post text), thumbnail-generator (cover). Ideas, posting and the scorecard live in the social folder; the whole chain is in \"The full pipeline\" above.",
+    "intro": "The editing workflow runs in this order: record, then footage-ingest (sort the files, drop the retakes, keep the last clean take), then edit-style for reels or longform-edit for YouTube (longform-edit finds the retakes itself), captions (burned in by the edit, an SRT from the final audio, post text from reel-captions), then youtube-title and thumbnail-prompts or thumbnail-generator. use-local-whisper does the transcription under all of them. Step by step in \"How Claude edits my videos\" above.",
     "skills": {
       "footage-ingest": {
-        "what": "After a shoot: finds the camera or mic card, copies every clip with size checks, flags clips whose audio and video lengths differ, transcribes one at a time, matches takes to the record sheet by slate, picks the best take of each hook, body and ending, mirrors and conforms the picks, ejects safely. Never writes to the card",
+        "what": "After a shoot: finds the camera or mic card, copies every clip with size checks, flags missing clip numbers (deleted in camera) and clips whose audio and video lengths differ, transcribes one at a time, matches takes to the record sheet, keeps the last clean take, cuts clean pieces with retakes, false starts and dead air removed, re-transcribes every piece to prove it, ejects safely. Never writes to the card",
         "notes": "Code"
       },
       "edit-style": {
@@ -12,16 +12,24 @@
         "notes": "Code"
       },
       "longform-edit": {
-        "what": "Raw YouTube recording to a publish-ready video: retakes removed (last take kept), dead air tightened, mastered voice, captions throughout, chapters and description, gates on the final render",
+        "what": "Raw YouTube recording to a publish-ready video: retakes removed (last take kept), dead air tightened, mastered voice, captions throughout, chapters and description, external camera (DJI) synced with drift correction, gates on the final render incl. lip sync against the raw files",
         "notes": "Code"
       },
       "use-local-whisper": {
-        "what": "Local transcription with word timestamps (words.json, .txt, .srt). Nothing uploaded, no API key",
+        "what": "Local transcription with word timestamps (words.json, .txt, .srt), plus a loop detector for the lines Whisper repeats. Nothing uploaded, no API key",
         "notes": "Code"
       },
       "reel-captions": {
         "what": "Per-platform post captions for one finished video, with a checker for length, hashtags and where the CTA may go",
         "notes": "Both"
+      },
+      "youtube-title": {
+        "what": "Best YouTube title for a recorded video: reads the transcript, finds outlier titles in the niche (3x the channel's median), pulls real YouTube and Google autocomplete searches, scores 10 titles and picks one",
+        "notes": "Code (Both with a transcript)"
+      },
+      "thumbnail-prompts": {
+        "what": "3 thumbnail concepts from outlier thumbnails in nearby niches, as paste-ready ChatGPT image prompts with your real face and official logos attached",
+        "notes": "Code (Both with a transcript)"
       },
       "thumbnail-generator": {
         "what": "1280x720 thumbnail: text-free background, real cutout, words added in code, checked at phone size",

@@ -2,7 +2,7 @@
 name: use-local-whisper
 description: "Transcribe audio or video on your own machine with Whisper (mlx-whisper, faster-whisper or whisper.cpp) and get word-level timestamps as words.json, a plain .txt and an .srt. No API key, nothing uploaded. This is the transcription step the editing skills (edit-style, longform-edit, reel-captions) depend on. Use when asked to transcribe a take, get word timings, make an SRT, re-transcribe a final render for a caption sync check, or 'run whisper locally'."
 author: Johann (@johannships)
-version: 2.0.0
+version: 2.1.0
 ---
 
 # Use local Whisper
@@ -89,6 +89,14 @@ Output lands next to the input unless `--out` is given:
    real-time / 10 on Apple Silicon with turbo. Run under `nice -n 15` if
    someone is recording on the same machine.
 
+6. **Check every transcript for Whisper loops** before anything reads it.
+   Whisper can get stuck and repeat one line for minutes (one long-form SRT
+   once carried the same line 398 times, and a caption-sync check still
+   passed). `python3 scripts/loopcheck.py out/*.words.json out/*.srt` fails
+   on any line repeated more than 3 times in a row or any 3 to 8 word phrase
+   seen more than 20 times in 10 minutes. On a FAIL, re-transcribe that
+   stretch with another backend or model (whisper.cpp: add `--max-context 0`).
+
 ## Failure handling
 
 | symptom | fix |
@@ -98,6 +106,7 @@ Output lands next to the input unless `--out` is given:
 | `whisper-cli not found` but it is installed | set `WHISPER_BIN=/path/to/whisper-cli` (launchd/cron PATHs often miss `/opt/homebrew/bin`) |
 | empty or 0-word output | check the file has audio: `ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 FILE` |
 | wrong language / gibberish | pass `--lang <code>` explicitly |
+| the same line repeated over and over | Whisper loop: `scripts/loopcheck.py` names where; re-transcribe that part (rule 6) |
 | words glued together ("2,000files") | whisper.cpp quirk on some builds; use mlx or faster-whisper for timing work |
 
 ## Output to report
@@ -107,3 +116,8 @@ whisper-cpp: 17 words, 5.68s -> o/take.words.json / .txt / .srt
 ```
 
 Then hand the `words.json` path to the next skill (edit-style, longform-edit, reel-captions).
+
+## Changelog
+
+- 2.1.0 (30 Nov 2026): `scripts/loopcheck.py`, the Whisper loop detector (rule 6).
+- 2.0.0: one script, three backends, words.json / .txt / .srt.

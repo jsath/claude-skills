@@ -7,6 +7,9 @@
   captions   : per chapter, SRT cue starts vs rising-energy onsets of the FINAL audio (independent of
                whisper): median <= 0.12 s, p95 <= 0.25 s
   loudness   : integrated within +-1 LU of target, true peak <= -1 dBTP
+  lipsync    : the FINAL against the RAW files, every EDL segment (scripts/lipsync_gate.py): picture matched
+               frame-exact by real pts, audio by envelope xcorr; FAIL if any segment's audio is > 40 ms late or
+               > 20 ms early, or if too little of it can be measured (not verified = not passed)
 """
 import os, subprocess
 from difflib import SequenceMatcher
@@ -193,3 +196,41 @@ def gate_caption_coverage(cfg, cues, final_words):
     cov = 1 - len(miss) / max(1, len(mids))
     return {"name": "caption_coverage", "pass": cov >= cfg["gates"]["captions_coverage_min"], "coverage": round(cov, 4),
             "uncovered": miss[:40]}
+
+
+def _lipsync_module():
+    import importlib.util
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lipsync_gate.py")
+    spec = importlib.util.spec_from_file_location("lipsync_gate", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def lipsync_segments(edl, video, voice_src, voice_off):
+    """EDL -> lipsync segments (final time -> RAW source time). Speed-ups are skipped: they cannot lock."""
+    segs = []
+    for i, g in enumerate(edl):
+        if g["speed"] != 1.0:
+            continue
+        segs.append({"out_s": g["out_s"], "out_e": g["out_e"], "src": video, "src_s": g["s"],
+                     "audio_src": voice_src, "audio_src_s": g["s"] + voice_off, "mirror": False, "label": f"S{i:03d}"})
+    return segs
+
+
+def gate_lipsync(cfg, final_mp4, edl, video, voice_src, voice_off, upstream=None, log=print):
+    """Lip sync measured against the RAW sources, never against an intermediate. `upstream` = a
+    lipsync-sources.json map when the input video is itself an assembly (assembly time -> raw originals)."""
+    G = cfg["gates"]
+    m = _lipsync_module()
+    segs = lipsync_segments(edl, video, voice_src, voice_off)
+    if upstream:
+        segs = m.compose(segs, m.load_segments(upstream))
+        log(f"  lipsync: input is an assembly, composed with {upstream} ({len(segs)} segments to raw originals)")
+    params = {"late_max_ms": G.get("lipsync_late_max_ms"), "early_max_ms": G.get("lipsync_early_max_ms"),
+              "min_locked_frac": G.get("lipsync_min_locked_frac"), "max_windows": G.get("lipsync_max_windows")}
+    g = m.run_gate(final_mp4, segs, params, log=log)
+    g["upstream_map"] = upstream
+    if not upstream:
+        g["warning_note"] = "checked against the input file; if that file is itself an assembly, add lipsync-sources.json"
+    return g

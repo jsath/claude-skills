@@ -20,8 +20,14 @@ Card ejected: <time>. Sheet: <RECORD-SHEET path>.
 ## NOT RECORDED (asked for on the sheet)
 - R9 bio ending (a generic bio clip from another reel can stand in: <clip>)
 
-## Conform
-<N> clips conformed (mirror: yes/no, 30 fps, TV range) into conformed/. Background text check: <done, findings>.
+## GAPS (clip numbers missing on the card)
+- <none, or: 0807 to 0811 missing = V3 hooks A/B, re-record>
+
+## Pieces (retakes dropped, last take kept)
+<N> pieces cut into pieces/ (mirror: yes/no, 30 fps, TV range). verify_pieces: RE-CUT none. Background text check: <done, findings>.
+| Piece | Source | Kept (source s) | Dropped and why |
+|---|---|---|---|
+| V4_hookA | 0812 | 6.46-11.56 | take 1 at 1.20 (false start) |
 
 ## Open questions for the creator
 1. <question>? (one-word answer)

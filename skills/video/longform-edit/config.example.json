@@ -158,7 +158,12 @@
   "caption_p95_max_s": 0.25,
   "loudness_tolerance_lu": 1.0,
   "tp_max_db": -1.0,
-  "captions_coverage_min": 0.98
+  "captions_coverage_min": 0.98,
+  "lipsync": true,
+  "lipsync_late_max_ms": 40,
+  "lipsync_early_max_ms": 20,
+  "lipsync_min_locked_frac": 0.25,
+  "lipsync_max_windows": 150
  },
  "publish": {
   "channel_context": "a YouTube creator who teaches practical AI tools",

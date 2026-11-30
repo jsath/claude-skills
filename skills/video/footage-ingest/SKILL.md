@@ -1,8 +1,8 @@
 ---
 name: footage-ingest
-description: "The 'card is in' step: after a recording session, finds the camera or mic card (DJI Osmo/Action/Mic, GoPro, Sony, any DCIM card), copies every clip with size verification, checks audio length == video length on every clip, transcribes them one at a time, drops clips that are not for reels, matches each take to its script and slate from the RECORD-SHEET, picks the best take of every hook, body and ending, conforms the picks (optional mirror for selfie view, constant 30 fps, TV-range BT.709), and safely ejects the card. Never writes to or deletes from the card. Use when someone says 'DJI is in', 'the card is in', 'I just recorded', 'ingest the footage', 'sort my takes'."
+description: "The 'card is in' step: after a recording session, finds the camera or mic card (DJI Osmo/Action/Mic, GoPro, Sony, any DCIM card), copies every clip with size verification, checks audio length == video length on every clip, transcribes them one at a time, drops clips that are not for reels, matches each take to its script and slate from the RECORD-SHEET, picks the best take of every hook, body and ending, flags numbering gaps (clips deleted in camera) so you know what to re-record, cuts every take into clean pieces with the retakes, false starts and dead air removed (keeps the last clean take), re-transcribes each piece to prove it, and safely ejects the card. Never writes to or deletes from the card. Use when someone says 'DJI is in', 'the card is in', 'I just recorded', 'ingest the footage', 'sort my takes'."
 author: Johann (@johannships)
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Footage ingest: "the card is in"
@@ -36,7 +36,10 @@ Python 3.9+, a local Whisper (`use-local-whisper` skill). Check: `ffprobe -versi
    Pick the folder whose clip times match the session. More than one card: ingest each.
 2. **Check disk.** At least `min_free_gb` free (renders and swap need it). If not, list what could be cleared and
    ask. Never delete anything on the card, and never delete raws on the computer to make room.
-3. **Copy + verify.** `python3 scripts/ingest.py copy --dest <dest_root>/record-<date> --src <card folder>`.
+3. **Copy + verify.** `python3 scripts/ingest.py copy --dest <dest_root>/record-<date> --src <card folder> [--after N]`
+   (`--after` = the last clip number of the previous session). If it prints `GAPS:` (clip numbers missing: deleted
+   in camera), tell the creator in the same reply, before anything else: which numbers, which videos on the sheet
+   that probably was (by recording order and clip times), and what to re-record while the set is still up.
    It copies MP4/MOV + mic WAVs (proxies like .LRF stay on the card), size-checks every copy, re-runs safely,
    and writes `manifest.json` + `durations.tsv`. Exit 1 = a failed copy or an A/V mismatch.
 4. **Audio == video, every clip.** Any `AV MISMATCH` or `NO AUDIO` line: tell the creator at once, name the
@@ -55,13 +58,24 @@ Python 3.9+, a local Whisper (`use-local-whisper` skill). Check: `ffprobe -versi
      a number nobody measured) is flagged; the editor cuts it or the take is rejected.
 8. **Pick the best take** of every hook, body and ending: complete, clean, the last good take of a repeated line,
    no false claims. Write the reason for every rejection. List what the sheet asked for that was NOT recorded.
-9. **Conform the picks** (only the picks): `python3 scripts/conform.py <dest>/conformed <clip>... [--mirror]`.
+   Rules, piece names and the claims check: `references/take-mapping.md` (read it before this step).
+9. **Cut clean pieces (drop the retakes).** Write `<dest>/pieces.json`: for every hook, body and ending, the source
+   seconds of the take you kept, with earlier takes, false starts and dead gaps outside the ranges. Then
+   `python3 scripts/cut_pieces.py <dest> [--mirror]` renders `pieces/<name>.mp4` (silences inside a take compressed to
+   a breath, 1080x1920, 30 fps, BT.709) and checks every render. Prove them:
+   `python3 scripts/verify_pieces.py <dest>` re-transcribes each piece and measures its silences; read every text, and
+   the `RE-CUT:` list must say none. Run long batches under `sh scripts/watchdog.sh <dest> <command>` (restarts a
+   stalled job, everything resumes).
+   Whole clips only (one clean take per file)? `python3 scripts/conform.py <dest>/conformed <clip>... [--mirror]`
+   conforms them without cutting.
    Mirror happens here, on the raw camera clip, before any caption, logo or screen capture is added (those are
    never mirrored). After mirroring, look at one frame per setup: text behind the creator now reads backwards
    (shirt logos, signs, screens); blur, crop or flag it. Phone screen recordings are never mirrored.
 10. **Write TAKE-MAP.md** (`templates/TAKE-MAP.md`): the map table, the SHIP list (one line per reel: hook clip >
     body clips > IG ending / bio ending), REJECTED with reasons, NOT RECORDED, and open questions. Then hand each
-    SHIP line to `edit-style`, at most 2 edits rendering at once on one laptop.
+    SHIP line to `edit-style` (the pieces, not the raw clips), at most 2 edits rendering at once on one laptop.
+    A long-form recording (one long take, not reels) skips steps 7 to 10 and goes to `longform-edit`, which finds
+    and removes the retakes itself.
 
 ## Output
 
@@ -70,7 +84,11 @@ record-<date>/
   raw/<card folder>/       untouched copies (never edited, never deleted)
   manifest.json  durations.tsv
   transcripts/<clip>.words.json / .txt / .srt
-  conformed/<clip>.mp4 + conform-manifest.jsonl
+  gaps.json                clip numbers missing on the card
+  pieces.json              the take decisions, in source seconds
+  pieces/<VID>_hookA.mp4   clean pieces: last take only, no dead air (cut_pieces.py)
+  transcripts/pieces/      re-transcription of every piece (verify_pieces.py)
+  conformed/<clip>.mp4 + conform-manifest.jsonl   (whole-clip path only)
   TAKE-MAP.md              what ships, what was rejected and why, what is missing
   LOG.md                   written as you go (a long ingest outlives one agent)
 ```
@@ -84,4 +102,14 @@ record-<date>/
 | A/V mismatch | name the clips, ask for a re-take now; check the mic backup WAV |
 | disk under the limit | stop before transcribing; list space to clear, ask |
 | a slate is missing | match on the words; if two scripts fit, say so in TAKE-MAP open questions |
+| a clip number is missing | deleted in camera: tell the creator now, map it to the sheet, list what to re-record |
+| verify_pieces says RE-CUT | dead air at a head/tail or a long gap: move the range (`scripts/silence.py` shows the gap), delete the piece, cut again |
+| a job sits doing nothing | run it under `scripts/watchdog.sh`; never write your own "wait until no other ffmpeg runs" loop |
+| the creator is still recording on this machine | `export INGEST_PAUSE_FILE=~/.recording` and `touch` it: cut_pieces waits and pauses encodes until it is gone |
 | the agent gets cut off mid-ingest | everything is re-runnable: copy skips verified files, transcription skips done clips, LOG.md says where it stopped |
+
+## Changelog
+
+- 1.1.0 (30 Nov 2026): numbering-gap check, clean pieces with the retakes and dead air cut (`cut_pieces.py`),
+  per-piece proof (`verify_pieces.py`), stall watchdog, `references/take-mapping.md`.
+- 1.0.0: find, copy, verify, transcribe, sort, pick, conform, eject.

@@ -1,4 +1,4 @@
-# Optional stages (not in the scripts: how to add them)
+# Optional stages (how to add them; only external camera sync ships as a script)
 
 The scripts cover the core edit. These stages sit on top of the clean final (`work/video_edit.mp4` +
 `work/audio_master.wav`) and never change the cut or the audio. Each one is worth building only if you need it.
@@ -51,9 +51,10 @@ A named bundle of overrides applied together, opt-in per video (`"style": "<name
   final loudness pass so the voice still lands at -14 LUFS. Still no music bed.
 - Slow 8% push-ins on long camera shots, anchored on the face.
 
-## 4. External camera sync
+## 4. External camera sync (now in the scripts: `scripts/extcam_sync.py`)
 
-When the screen recorder only captures a soft 720p webcam, record the camera onboard in 4K and sync it:
+When the screen recorder only captures a soft 720p webcam, record the camera onboard in 4K and sync it. The script
+does the sync, the conform and the re-check below; wiring the synced file into scene switching is up to you:
 
 - GCC-PHAT on the camera's own audio vs the recorder's mic: a coarse 60 s window searched +-4 min, then ~8 windows
   of 30 s across the take searched +-1.5 s, and a line fit `cam_t = a + (1 + b) * t` where `b` is clock drift.

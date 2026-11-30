@@ -8,6 +8,34 @@ CLAUDE.md my main session runs from. Private details are taken out.
 
 Free and MIT licensed (humanizer keeps its own MIT licence, see the writing folder).
 
+## How Claude edits my videos, step by step
+
+Every video I post goes through these five steps. Claude does the work; I record, look at the contact sheets and
+approve. Reels and long-form share steps 1, 2, 4 and 5; step 3 is a different skill for each.
+
+| # | Step | Skill | What Claude does | You do |
+|---|---|---|---|---|
+| 1 | Record | your camera + a record sheet ([reel-ideation](skills/social/reel-ideation) writes one) | nothing heavy while you film, so the mic never drops out | film; say "retake" out loud before you redo a line |
+| 2 | Sort the files, drop the retakes | [footage-ingest](skills/video/footage-ingest) + [use-local-whisper](skills/video/use-local-whisper) | copies the card and proves every copy, flags missing clip numbers (deleted in camera) so you can re-record, transcribes every clip, matches takes to the script, keeps the last clean take, cuts clean pieces with the false starts and dead air removed, re-transcribes each piece to prove it | plug the card in, say "DJI is in" |
+| 3a | Edit a reel | [edit-style](skills/video/edit-style) | 1080x1920: face from frame 1, layouts that switch every few seconds, real UI and official logos, voice at -14 LUFS, QA gates on the final file | look at the contact sheet |
+| 3b | Edit a long-form video | [longform-edit](skills/video/longform-edit) | finds and removes retakes itself (keeps the last take), tightens dead air but keeps silent on-screen action, masters the voice, syncs a separate camera (DJI) with drift correction, gates the final incl. lip sync against the raw files | read REVIEW.md, look at the sheets |
+| 4 | Captions | built into step 3, plus [reel-captions](skills/video/reel-captions) | burned-in captions on every word and an SRT made from the FINAL audio (never the raw), checked for Whisper loops and sync; per-platform post text for reels | nothing |
+| 5 | Title and thumbnail | [youtube-title](skills/video/youtube-title), [thumbnail-prompts](skills/video/thumbnail-prompts), [thumbnail-generator](skills/video/thumbnail-generator) | outlier titles and real searches to 10 scored titles and a pick; 3 thumbnail prompts from outlier thumbnails, or an exact 1280x720 built in code | pick one, paste the prompt |
+
+Install just the editing skills (Claude Code):
+
+```bash
+git clone https://github.com/jsath/claude-skills.git
+for s in footage-ingest use-local-whisper edit-style longform-edit reel-captions \
+         youtube-title thumbnail-prompts thumbnail-generator; do
+  cp -r "claude-skills/skills/video/$s" ~/.claude/skills/
+done
+```
+
+Then: record, plug the card in, and tell Claude "DJI is in" (any camera card works). For a long-form video, drop the
+recording in the longform inbox and say "edit this long-form". Each skill lists what it needs (ffmpeg, a local
+Whisper, Python 3) and checks it before it starts.
+
 ## The full pipeline: idea -> script -> record -> "DJI is in" -> edit -> trial post -> scorecard
 
 This is the whole content process I run, one skill per step. Install the eight folders below, record, plug the
@@ -19,7 +47,7 @@ posts the trial reels. You approve the ideas, film, and tap "Share to everyone" 
 | 1 | Idea | [reel-ideation](skills/social/reel-ideation) | top creators in your niche, their recent virals with proof (likes, views, link, multiple of their own median), your voice-dictation dumps split into numbered ideas | pick the ideas |
 | 2 | Script | [reel-ideation](skills/social/reel-ideation) + [script-polish](skills/video/script-polish) | word-for-word scripts copying a proven format (never its words), 3 hooks of different types each, both CTA endings, a RECORD-SHEET.md | answer the one-word questions |
 | 3 | Record | RECORD-SHEET.md | the order to film in, slates to say, checks between setups | film |
-| 4 | "DJI is in" | [footage-ingest](skills/video/footage-ingest) (uses [use-local-whisper](skills/video/use-local-whisper)) | clips copied and size-checked, audio == video on every clip, transcripts, takes matched to scripts, best takes picked, mirror + 30 fps conform, card ejected, TAKE-MAP.md | plug the card in |
+| 4 | "DJI is in" | [footage-ingest](skills/video/footage-ingest) (uses [use-local-whisper](skills/video/use-local-whisper)) | clips copied and size-checked, missing clip numbers flagged, audio == video on every clip, transcripts, takes matched to scripts, retakes dropped (last clean take kept), clean pieces cut and re-checked, card ejected, TAKE-MAP.md | plug the card in |
 | 5 | Edit | [edit-style](skills/video/edit-style) | 1080x1920 reels: face from frame 1, official logos, real UI, captions on every word, no dead air at joins, an Instagram ending and a link-in-bio ending, gates on the final files | look at the contact sheet |
 | 6 | Captions | [reel-captions](skills/video/reel-captions) | per-platform post text, keyword CTA on Instagram only, bio line elsewhere, checked by a script | nothing |
 | 7 | Trial post | [trial-post](skills/social/trial-post) | Instagram Trial Reels + TikTok via the Zernio MCP connector, every safety check, adapter for other schedulers | nothing |
@@ -43,7 +71,6 @@ requirements and a setup check.
 Setting this up for your own channel? Point your AI at this README and ask it to compare your current setup with
 the table above, step by step, and install what is missing.
 
-## What's inside
 ## What's inside
 
 ```
@@ -91,15 +118,17 @@ Six folders, one per kind of job. Every skill keeps its own folder name, so
 
 ### Video: editing and repurposing (`skills/video/`)
 
-The pipeline behind my videos runs in this order: footage-ingest ("the card is in": copy, sort, pick takes), use-local-whisper (transcribe), edit-style or longform-edit (edit), reel-captions (post text), thumbnail-generator (cover). Ideas, posting and the scorecard live in the social folder; the whole chain is in "The full pipeline" above.
+The editing workflow runs in this order: record, then footage-ingest (sort the files, drop the retakes, keep the last clean take), then edit-style for reels or longform-edit for YouTube (longform-edit finds the retakes itself), captions (burned in by the edit, an SRT from the final audio, post text from reel-captions), then youtube-title and thumbnail-prompts or thumbnail-generator. use-local-whisper does the transcription under all of them. Step by step in "How Claude edits my videos" above.
 
 | Skill | What it does | Runs in / from |
 |---|---|---|
-| [footage-ingest](skills/video/footage-ingest) | After a shoot: finds the camera or mic card, copies every clip with size checks, flags clips whose audio and video lengths differ, transcribes one at a time, matches takes to the record sheet by slate, picks the best take of each hook, body and ending, mirrors and conforms the picks, ejects safely. Never writes to the card | Code |
+| [footage-ingest](skills/video/footage-ingest) | After a shoot: finds the camera or mic card, copies every clip with size checks, flags missing clip numbers (deleted in camera) and clips whose audio and video lengths differ, transcribes one at a time, matches takes to the record sheet, keeps the last clean take, cuts clean pieces with retakes, false starts and dead air removed, re-transcribes every piece to prove it, ejects safely. Never writes to the card | Code |
 | [edit-style](skills/video/edit-style) | Raw talking-head take to a finished 1080x1920 reel: layouts that switch per line, real UI and official logos, face from frame 1, captions on every word, -14 LUFS voice, two CTA endings, measured QA gates incl. dead air and audio-envelope checks at every join | Code |
-| [longform-edit](skills/video/longform-edit) | Raw YouTube recording to a publish-ready video: retakes removed (last take kept), dead air tightened, mastered voice, captions throughout, chapters and description, gates on the final render | Code |
-| [use-local-whisper](skills/video/use-local-whisper) | Local transcription with word timestamps (words.json, .txt, .srt). Nothing uploaded, no API key | Code |
+| [longform-edit](skills/video/longform-edit) | Raw YouTube recording to a publish-ready video: retakes removed (last take kept), dead air tightened, mastered voice, captions throughout, chapters and description, external camera (DJI) synced with drift correction, gates on the final render incl. lip sync against the raw files | Code |
+| [use-local-whisper](skills/video/use-local-whisper) | Local transcription with word timestamps (words.json, .txt, .srt), plus a loop detector for the lines Whisper repeats. Nothing uploaded, no API key | Code |
 | [reel-captions](skills/video/reel-captions) | Per-platform post captions for one finished video, with a checker for length, hashtags and where the CTA may go | Both |
+| [youtube-title](skills/video/youtube-title) | Best YouTube title for a recorded video: reads the transcript, finds outlier titles in the niche (3x the channel's median), pulls real YouTube and Google autocomplete searches, scores 10 titles and picks one | Code (Both with a transcript) |
+| [thumbnail-prompts](skills/video/thumbnail-prompts) | 3 thumbnail concepts from outlier thumbnails in nearby niches, as paste-ready ChatGPT image prompts with your real face and official logos attached | Code (Both with a transcript) |
 | [thumbnail-generator](skills/video/thumbnail-generator) | 1280x720 thumbnail: text-free background, real cutout, words added in code, checked at phone size | Code |
 | [script-polish](skills/video/script-polish) | Rewrites a script so it sounds like one person talking to one friend, with pacing checkpoints | Both |
 | [raw-to-reel](skills/video/raw-to-reel) | Simple five-step reel edit in Claude Code (prep, cut, captions, visuals, QA). For the full engine use edit-style | reel: "Claude just killed your video editor" |

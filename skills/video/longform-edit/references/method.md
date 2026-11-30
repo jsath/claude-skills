@@ -80,3 +80,18 @@ Any cut spanning > 30 s becomes a flag. Overrides (`keep_retakes`, `cut_retakes`
   compares the final frame with source frames at the mapped time and +-0.5 s (mean absolute difference, 320 px gray).
 - captions: rising-energy onsets (>= 0.25 s quiet, then +6 dB) on the final audio; only cues that follow a pause are
   measurable; chapters with < 3 measurable cues pass by default and an overall p95 warning is raised instead.
+- lipsync (`scripts/lipsync_gate.py`): per kept segment, 5 s windows (3 in segments over 30 s). Picture: final frames
+  matched to raw frames on 160 px gray temporal-difference images, caption band masked, every time taken from the
+  frame's real pts (`-copyts` + showinfo), so a float seek cannot skew it by a frame. Audio: 1 kHz log-RMS envelope
+  of the final vs the raw audio, normalised cross-correlation with parabolic refinement. Offset = audio lag minus
+  picture lag, + = audio late. FAIL > 40 ms late or > 20 ms early (late is less visible than early), or < 25% of the
+  measured duration locked. Speed-ups are skipped; static-screen stretches usually do not lock: look at them.
+
+## Lip sync: what breaks it (and what this skill already does)
+
+Three habits each add audio delay, and they add up: cutting off the source frame grid (a seek like `-ss 6.55` at
+30 fps starts the picture up to a frame after the audio), an audio finishing chain whose latency is not measured
+and removed (compressor + limiter + denoise delayed one cut by ~28 ms), and joining AAC .mp4 pieces with the concat
+demuxer (encoder priming and edit lists: -10 to +55 ms per piece). This skill cuts on the output frame grid,
+measures and removes the mastering latency, and assembles the audio as PCM and muxes once. Anything you build
+outside the skill must do the same, then run the lipsync gate on the result.
