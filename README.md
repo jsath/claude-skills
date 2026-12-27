@@ -6,6 +6,9 @@ the editing skills behind my own videos, the business and writing skills I
 use day to day, every skill from my "Claude just killed..." reels, and the
 CLAUDE.md my main session runs from. Private details are taken out.
 
+**New here?** Start with [the 5 skills that run my business](skills/run-my-business). One prompt sets them up.
+**Want help?** [Join AI Operators on Skool](https://www.johann.fyi/go/skool?utm_source=github&utm_medium=readme&utm_campaign=repo-top): build courses, call replays, and a weekly live build call with me on Premium.
+
 Free and MIT licensed (humanizer keeps its own MIT licence, see the writing folder).
 
 ## How Claude edits my videos, step by step
@@ -76,7 +79,7 @@ the table above, step by step, and install what is missing.
 ```
 CLAUDE.md               my orchestrator setup, as a template to copy
 categories.json         which folder each skill lives in (scripts/organize_skills.py reads it)
-skills/<category>/<name>/   video, social, writing, business, web, dev
+skills/<category>/<name>/   video, social, writing, business, web, dev, run-my-business
   SKILL.md              what Claude reads and follows
   scripts/ or tools/    the code the skill runs (editing, SEO, security, PDF...)
   templates/            starter files the skill copies into your folder
@@ -111,7 +114,7 @@ Team and Enterprise plans an admin has to allow skills first). Skills marked
 
 ## The skills
 
-Six folders, one per kind of job. Every skill keeps its own folder name, so
+Seven folders, one per kind of job. Every skill keeps its own folder name, so
 `johann.fyi/go/claude-skills?s=<name>` links still land on it.
 
 <!-- skills:start -->
@@ -220,6 +223,18 @@ Nothing sends, deletes or posts without you. Missing data becomes a question, ne
 | [precision-pdf-editing](skills/dev/precision-pdf-editing) | Surgical edits to an existing PDF that keep fonts, highlights and layout, with a pixel diff to prove it | Code |
 | [html-to-pdf](skills/dev/html-to-pdf) | Documents as HTML with exact page layout, rendered to PDF headless, every page checked as an image. Tested render script included | Code |
 
+### Run my business: the 5 from the video (`skills/run-my-business/`)
+
+The five skills from "I Have 97 Claude Skills. These 5 Run My Business". Setup prompt in the folder's README. Nothing sends, pays or deletes without you.
+
+| Skill | What it does | Runs in / from |
+|---|---|---|
+| [pipeline](skills/run-my-business/pipeline) | Updates the customer record from a call note after your yes, moves the deal, shows what is stuck and the next step | Both |
+| [follow-ups](skills/run-my-business/follow-ups) | Finds everyone waiting on you, ranks them by money and drafts each message | Both |
+| [needs-attention](skills/run-my-business/needs-attention) | One short list of what needs you today, checked against your email, calendar and chats | Both |
+| [who-i-know](skills/run-my-business/who-i-know) | Goes through people you already know: who could buy, who could introduce you, what to say | Both |
+| [my-cfo](skills/run-my-business/my-cfo) | Cash today, average month, who owes you, months left and one thing to fix. Reads only | Both |
+
 <!-- skills:end -->
 
 ## My setup: CLAUDE.md
@@ -242,6 +257,7 @@ yours.
 
 ## More
 
+- Get help and the new skills first: [AI Operators on Skool](https://www.johann.fyi/go/skool?utm_source=github&utm_medium=readme&utm_campaign=repo-end)
 - Newsletter, twice a week, with the repos and Claude setups I actually use:
   [johann.fyi/newsletter](https://johann.fyi/newsletter)
 - Everything else: [johann.fyi/links](https://johann.fyi/links)

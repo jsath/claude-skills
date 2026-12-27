@@ -296,5 +296,31 @@
         "notes": "Code"
       }
     }
+  },
+  "run-my-business": {
+    "title": "Run my business: the 5 from the video",
+    "intro": "The five skills from \"I Have 97 Claude Skills. These 5 Run My Business\". Setup prompt in the folder's README. Nothing sends, pays or deletes without you.",
+    "skills": {
+      "pipeline": {
+        "what": "Updates the customer record from a call note after your yes, moves the deal, shows what is stuck and the next step",
+        "notes": "Both"
+      },
+      "follow-ups": {
+        "what": "Finds everyone waiting on you, ranks them by money and drafts each message",
+        "notes": "Both"
+      },
+      "needs-attention": {
+        "what": "One short list of what needs you today, checked against your email, calendar and chats",
+        "notes": "Both"
+      },
+      "who-i-know": {
+        "what": "Goes through people you already know: who could buy, who could introduce you, what to say",
+        "notes": "Both"
+      },
+      "my-cfo": {
+        "what": "Cash today, average month, who owes you, months left and one thing to fix. Reads only",
+        "notes": "Both"
+      }
+    }
   }
 }
