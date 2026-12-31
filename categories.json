@@ -240,7 +240,7 @@
     }
   },
   "web": {
-    "title": "Websites and SEO",
+    "title": "Websites",
     "skills": {
       "website-designer": {
         "what": "Claude Code + Anthropic's Frontend Design plugin + the 21st MCP: setup check, brief, one design direction, build, phone and desktop screenshot check",
@@ -250,16 +250,26 @@
         "what": "Ships changes to a GitHub + Vercel site and proves they are live",
         "notes": "Code"
       },
+      "conversion-funnel-auditing": {
+        "what": "Audits a live funnel from ad promise to booked call or payment, with P0/P1/P2 findings",
+        "notes": "Both"
+      }
+    }
+  },
+  "seo": {
+    "title": "SEO: Google and AI answers",
+    "intro": "Start with seo-growth. The [folder's README](skills/seo) says which skill to use when, how to install them and what each one needs. For YouTube, use [youtube-seo](skills/social/youtube-seo).",
+    "skills": {
+      "seo-growth": {
+        "what": "Ten steps to more buyers from search: pages close to the top, internal links, click-through rate, growing searches, one page per search, AI citations, links from other sites, page sets, original research, and a 28-day before and after from impression to booked call. Checks a page list before every edit so working pages stay safe",
+        "notes": "Both"
+      },
       "seo-agent": {
         "what": "Site-config driven SEO audit and fix loop: crawl, indexability, schema, link graph, Core Web Vitals, Search Console, fixes as PRs",
         "notes": "Code"
       },
       "llms-txt": {
         "what": "Reads your site, writes an llms.txt in the llmstxt.org format, checks it with an included validator, puts it live at /llms.txt. A proposal, not a ranking guarantee",
-        "notes": "Both"
-      },
-      "conversion-funnel-auditing": {
-        "what": "Audits a live funnel from ad promise to booked call or payment, with P0/P1/P2 findings",
         "notes": "Both"
       }
     }

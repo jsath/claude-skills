@@ -1,0 +1,5 @@
+prompt_id,prompt,engine,provider,model,market,language,device,method,observed_at,status,mention,recommendation,citation_urls
+P01,Which insurance brokers work with small roofing contractors?,ChatGPT,by hand,"web app, free plan",US,en,desktop,new chat,2026-02-27T15:00:00Z,answered,1,1,https://www.larkstone.example/services/workers-comp|https://trade-news.example/roofing-insurance-guide
+P02,Who can get workers comp cover for a new subcontractor with no payroll history?,ChatGPT,by hand,"web app, free plan",US,en,desktop,new chat,2026-02-27T15:00:00Z,answered,0,0,
+P04,"How fast can a contractor get a certificate of insurance, and which brokers do it the same day?",ChatGPT,by hand,"web app, free plan",US,en,desktop,new chat,2026-02-27T15:00:00Z,answered,1,1,https://www.larkstone.example/blog/certificate-of-insurance
+P05,Which brokers arrange product liability insurance for small manufacturers?,ChatGPT,by hand,"web app, free plan",US,en,desktop,new chat,2026-02-27T15:00:00Z,answered,0,0,

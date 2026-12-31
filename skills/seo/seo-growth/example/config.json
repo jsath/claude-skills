@@ -1,0 +1,125 @@
+{
+  "brand": "Larkstone Insurance",
+  "brand_terms": [
+    "larkstone*",
+    "lark stone"
+  ],
+  "domains": [
+    "larkstone.example"
+  ],
+  "market": "US",
+  "language": "en",
+  "device": "desktop",
+  "ai_engines": [
+    "ChatGPT",
+    "Gemini",
+    "Claude",
+    "Perplexity",
+    "Google AI Overviews"
+  ],
+  "prompts_file": "prompts.csv",
+  "buyer_types": [
+    {
+      "name": "contractors",
+      "queries": [
+        "contractor*",
+        "roofer*",
+        "builders risk",
+        "subcontractor*"
+      ],
+      "pages": [
+        "/services/builders-risk"
+      ]
+    },
+    {
+      "name": "small manufacturers",
+      "queries": [
+        "manufactur*",
+        "machine shop*",
+        "product liability"
+      ],
+      "pages": [
+        "/services/product-liability"
+      ]
+    },
+    {
+      "name": "any business owner",
+      "queries": [
+        "workers comp*",
+        "general liability",
+        "certificate of insurance",
+        "business insurance"
+      ],
+      "pages": [
+        "/services"
+      ]
+    }
+  ],
+  "not_buyers": [
+    {
+      "name": "job seekers",
+      "queries": [
+        "job*",
+        "salary",
+        "career*",
+        "license exam"
+      ],
+      "pages": [
+        "/careers"
+      ]
+    },
+    {
+      "name": "personal cover",
+      "queries": [
+        "car insurance",
+        "home insurance",
+        "pet insurance"
+      ],
+      "pages": []
+    }
+  ],
+  "article_paths": [
+    "/blog"
+  ],
+  "pages": [
+    {
+      "path": "/services/workers-comp",
+      "link_text": "workers' comp cover for contractors",
+      "topics": [
+        "workers comp*"
+      ]
+    },
+    {
+      "path": "/services/general-liability",
+      "link_text": "general liability insurance",
+      "topics": [
+        "general liability",
+        "certificate of insurance"
+      ]
+    },
+    {
+      "path": "/services/builders-risk",
+      "link_text": "builders risk insurance",
+      "topics": [
+        "builders risk",
+        "construction project*"
+      ]
+    },
+    {
+      "path": "/services/product-liability",
+      "link_text": "product liability for manufacturers",
+      "topics": [
+        "product liability",
+        "machine shop*"
+      ]
+    }
+  ],
+  "analytics": {
+    "tool": "posthog",
+    "host": "https://us.posthog.com",
+    "project_id": "",
+    "property_id": "",
+    "enquiry_event": "enquiry_sent",
+    "booked_call_event": "call_booked"
+  }
+}

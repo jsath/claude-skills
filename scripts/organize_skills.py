@@ -7,6 +7,8 @@
 categories.json (repo root) lists which category each skill belongs to.
 A skill at skills/<slug>/ moves to skills/<category>/<slug>/ with `git mv`.
 Running it again changes nothing, so it is safe to run after merging main.
+If people may have a link to the old folder, leave only a README.md there that
+points to the new one. The script skips it.
 
 skills/index.json maps every slug to its folder. johann.fyi's
 /go/claude-skills?s=<slug> redirect reads it, so links keep working when a
@@ -50,6 +52,9 @@ for cat in cats:
     if not cdir.is_dir():
         continue
     for d in sorted(p for p in cdir.iterdir() if p.is_dir()):
+        home = SKILLS / slug_to_cat.get(d.name, cat) / d.name
+        if home != d and home.is_dir() and (d / "README.md").exists() and not (d / "SKILL.md").exists():
+            continue  # a moved skill leaves a README here that points to its new folder
         if not ((d / "SKILL.md").exists() or (d / "README.md").exists()):
             problems.append(f"skills/{cat}/{d.name}: no SKILL.md or README.md")
         elif slug_to_cat.get(d.name) != cat:
