@@ -79,7 +79,7 @@ the table above, step by step, and install what is missing.
 ```
 CLAUDE.md               my orchestrator setup, as a template to copy
 categories.json         which folder each skill lives in (scripts/organize_skills.py reads it)
-skills/<category>/<name>/   video, social, writing, business, web, dev, run-my-business
+skills/<category>/<name>/   video, social, writing, business, web, seo, dev, run-my-business
   SKILL.md              what Claude reads and follows
   scripts/ or tools/    the code the skill runs (editing, SEO, security, PDF...)
   templates/            starter files the skill copies into your folder
@@ -114,7 +114,7 @@ Team and Enterprise plans an admin has to allow skills first). Skills marked
 
 ## The skills
 
-Seven folders, one per kind of job. Every skill keeps its own folder name, so
+Eight folders, one per kind of job. Every skill keeps its own folder name, so
 `johann.fyi/go/claude-skills?s=<name>` links still land on it.
 
 <!-- skills:start -->
@@ -201,15 +201,23 @@ Nothing sends, deletes or posts without you. Missing data becomes a question, ne
 | [hiring-replacement](skills/business/hiring-replacement) | Lead intake, onboarding, SOP tasks, weekly report, client reply drafts | reel: "Claude just killed your entire hiring process" |
 | [safe-resale](skills/business/safe-resale) | Selling a valuable item: sold comps, net proceeds per channel as formulas, scam red flags, safe handover and shipping | Both |
 
-### Websites and SEO (`skills/web/`)
+### Websites (`skills/web/`)
 
 | Skill | What it does | Runs in / from |
 |---|---|---|
 | [website-designer](skills/web/website-designer) | Claude Code + Anthropic's Frontend Design plugin + the 21st MCP: setup check, brief, one design direction, build, phone and desktop screenshot check | Code |
 | [website-dev](skills/web/website-dev) | Ships changes to a GitHub + Vercel site and proves they are live | Code |
-| [seo-agent](skills/web/seo-agent) | Site-config driven SEO audit and fix loop: crawl, indexability, schema, link graph, Core Web Vitals, Search Console, fixes as PRs | Code |
-| [llms-txt](skills/web/llms-txt) | Reads your site, writes an llms.txt in the llmstxt.org format, checks it with an included validator, puts it live at /llms.txt. A proposal, not a ranking guarantee | Both |
 | [conversion-funnel-auditing](skills/web/conversion-funnel-auditing) | Audits a live funnel from ad promise to booked call or payment, with P0/P1/P2 findings | Both |
+
+### SEO: Google and AI answers (`skills/seo/`)
+
+Start with seo-growth. The [folder's README](skills/seo) says which skill to use when, how to install them and what each one needs. For YouTube, use [youtube-seo](skills/social/youtube-seo).
+
+| Skill | What it does | Runs in / from |
+|---|---|---|
+| [seo-growth](skills/seo/seo-growth) | Ten steps to more buyers from search: pages close to the top, internal links, click-through rate, growing searches, one page per search, AI citations, links from other sites, page sets, original research, and a 28-day before and after from impression to booked call. Checks a page list before every edit so working pages stay safe | Both |
+| [seo-agent](skills/seo/seo-agent) | Site-config driven SEO audit and fix loop: crawl, indexability, schema, link graph, Core Web Vitals, Search Console, fixes as PRs | Code |
+| [llms-txt](skills/seo/llms-txt) | Reads your site, writes an llms.txt in the llmstxt.org format, checks it with an included validator, puts it live at /llms.txt. A proposal, not a ranking guarantee | Both |
 
 ### Dev, security and files (`skills/dev/`)
 

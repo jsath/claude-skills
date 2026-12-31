@@ -1,0 +1,11 @@
+url,status,indexable,title,h1
+https://www.larkstone.example/,200,true,Larkstone Insurance,Insurance for contractors and makers
+https://www.larkstone.example/services/workers-comp,200,true,Workers' Comp for Contractors,Workers' comp
+https://www.larkstone.example/services/general-liability,200,true,General Liability Insurance,General liability
+https://www.larkstone.example/services/builders-risk,200,true,Builders Risk Insurance,Builders risk
+https://www.larkstone.example/services/product-liability,200,true,Product Liability Insurance,Product liability
+https://www.larkstone.example/blog/certificate-of-insurance,200,true,What Is a Certificate of Insurance?,"Certificates of insurance, explained"
+https://www.larkstone.example/blog/contractor-insurance-cost,200,true,What Contractor Insurance Costs: General Liability and More,Contractor insurance costs
+https://www.larkstone.example/blog/workers-comp-audit,200,true,How to Get Ready for a Workers Comp Audit,Workers comp audit checklist
+https://www.larkstone.example/blog/construction-project-checklist,200,true,Construction Project Checklist,Before you break ground
+https://www.larkstone.example/careers,200,true,Insurance Broker Jobs,Work with us

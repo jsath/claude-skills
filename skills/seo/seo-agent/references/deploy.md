@@ -20,7 +20,7 @@ claude                             # sign in once interactively, then exit
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -r <this-repo>/skills/seo-agent ~/.claude/skills/
+cp -r <this-repo>/skills/seo/seo-agent ~/.claude/skills/
 chmod +x ~/.claude/skills/seo-agent/scripts/*.sh ~/.claude/skills/seo-agent/scripts/*.py
 ```
 
